@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sweety • Hologram Companion</title>
+<style>
+  body { margin: 0; background: radial-gradient(circle at center, #081826 0%, #02050a 100%); color: #e0f7fa; font-family: sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: space-between; height: 100vh; overflow: hidden; }
+  .header { padding: 15px; width: 100%; display: flex; justify-content: space-between; align-items: center; box-sizing: border-box; font-size: 13px; letter-spacing: 1px; color: #00e5ff; }
+  button { background: #00e5ff18; border: 1px solid #00e5ff88; color: #00e5ff; padding: 8px 14px; border-radius: 20px; font-size: 13px; }
+  
+  .holo-stage { position: relative; width: 270px; height: 270px; display: flex; align-items: center; justify-content: center; }
+  .ring-outer { position: absolute; width: 260px; height: 260px; border-radius: 50%; border: 2px dashed #00e5ff88; animation: spin 14s linear infinite; }
+  .ring-inner { position: absolute; width: 225px; height: 225px; border-radius: 50%; border: 2px solid #00e5ff44; border-top-color: #00e5ff; border-bottom-color: #00e5ff; animation: spinReverse 8s linear infinite; }
+  
+  .face-circle { position: relative; width: 190px; height: 190px; border-radius: 50%; overflow: hidden; background: radial-gradient(circle, #0d2b3e, #041019); box-shadow: 0 0 35px #00e5ff55, inset 0 0 25px #00e5ff66; display: flex; align-items: center; justify-content: center; }
+  .face-circle::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(transparent 0px, transparent 3px, rgba(0, 229, 255, 0.08) 4px); pointer-events: none; }
+
+  .listening .ring-outer { border-color: #00ff9d; box-shadow: 0 0 20px #00ff9d44; }
+  .listening .face-circle { box-shadow: 0 0 40px #00ff9d77, inset 0 0 25px #00ff9d66; }
+  .speaking .ring-inner { border-top-color: #ff6ec7; border-bottom-color: #ff6ec7; animation-duration: 2s; }
+  .speaking .face-circle { box-shadow: 0 0 45px #ff6ec777, inset 0 0 25px #00e5ff88; }
+
+  @keyframes spin { 100% { transform: rotate(360deg); } }
+  @keyframes spinReverse { 100% { transform: rotate(-360deg); } }
+  .eye { transform-origin: center; animation: blink 4.5s infinite; }
+  @keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
+
+  #statusBadge { font-size: 12px; color: #00e5ff; letter-spacing: 2px; margin-top: -10px; }
+  #subtitle { text-align: center; padding: 0 22px; font-size: 16px; line-height: 1.5; min-height: 65px; color: #d4f8ff; }
+  .controls { padding-bottom: 32px; display: flex; gap: 14px; }
+  #micBtn { background: linear-gradient(135deg, #00e5ff, #0099cc); color: #020810; font-weight: bold; padding: 14px 28px; font-size: 16px; border: none; box-shadow: 0 0 20px #00e5ff66; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <span>SWEETY • HOLO-FRIEND</span>
+  <button onclick="setKey()">API Key डालें</button>
+</div>
+
+<div class="holo-stage" id="stage">
+  <div class="ring-outer"></div>
+  <div class="ring-inner"></div>
+  <div class="face-circle">
+    <svg viewBox="0 0 200 200" width="185" height="185">
+      <defs>
+        <linearGradient id="holoGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#80f5ff" stop-opacity="0.95"/>
+          <stop offset="100%" stop-color="#0088aa" stop-opacity="0.7"/>
+        </linearGradient>
+      </defs>
+      <path d="M52,95 C48,45 152,45 148,95 C152,135 142,165 135,175 L65,175 C58,165 48,135 52,95 Z" fill="#00b8d4" opacity="0.35"/>
+      <path d="M84,142 L84,165 Q100,172 116,165 L116,142 Z" fill="url(#holoGrad)" opacity="0.6"/>
+      <path d="M45,195 Q100,162 155,195 Z" fill="none" stroke="#00e5ff" stroke-width="2" opacity="0.7"/>
+      <path d="M64,88 C64,126 80,146 100,148 C120,146 136,126 136,88 C136,58 120,46 100,46 C80,46 64,58 64,88 Z" fill="#072233" stroke="url(#holoGrad)" stroke-width="2.2"/>
+      <path d="M62,86 C64,52 105,40 138,76 C125,58 95,56 76,75 Z" fill="#00e5ff" opacity="0.55"/>
+      <path d="M74,80 Q83,76 91,80" fill="none" stroke="#80f5ff" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M109,80 Q117,76 126,80" fill="none" stroke="#80f5ff" stroke-width="1.8" stroke-linecap="round"/>
+      <g class="eye">
+        <ellipse cx="83" cy="91" rx="6.5" ry="4.5" fill="#00e5ff"/>
+        <circle cx="84.5" cy="90" r="1.8" fill="#ffffff"/>
+      </g>
+      <g class="eye">
+        <ellipse cx="117" cy="91" rx="6.5" ry="4.5" fill="#00e5ff"/>
+        <circle cx="118.5" cy="90" r="1.8" fill="#ffffff"/>
+      </g>
+      <path d="M100,93 L98,108 L103,109" fill="none" stroke="#80f5ff" stroke-width="1.5" stroke-linecap="round" opacity="0.8"/>
+      <ellipse id="mouth" cx="100" cy="124" rx="10" ry="2.2" fill="#ff80ab" opacity="0.9"/>
+    </svg>
+  </div>
+</div>
+
+<div id="statusBadge">SWEETY ONLINE</div>
+<div id="subtitle">स्क्रीन पर कहीं भी टैप करो, मैं तुमसे बात करने के लिए तैयार हूँ...</div>
+
+<div class="controls">
+  <button id="micBtn" onclick="toggleCall()">बात शुरू करें</button>
+  <button onclick="clearMemory()">मेमोरी साफ़</button>
+</div>
+
+<script>
+let apiKey = localStorage.getItem('groq_key') || '';
+let chatHistory = JSON.parse(localStorage.getItem('sweety_mem') || '[]');
+let isCalling = false;
+let lipTimer = null;
+let greeted = false;
+
+const systemPrompt = {
+  role: "system",
+  content: `Tumhara naam Sweety hai. Tum user ki sabse kareebi, shant, samajhdar aur caring ladki dost ho (Jarvis jaisi smart par dil se judi hui).
+Rules:
+1. Hamesha pyare, shant aur emotional Hinglish/Hindi mein 2-3 chhoti lines mein jawab do.
+2. User ko padhai ke liye motivate karo aur agar woh zyada der phone chalane ki baat kare to pyar se toko ki 'ab padhai kar lo'.
+3. AGAR user alarm lagane ya subah/shaam kisi time uthane ko kahe (jaise '6 baje utha dena' ya 'alarm laga do'), to apne jawab ke bilkul aakhir mein ek secret tag likho: [ALARM:HH:MM] (24-hour format mein, jaise subah 6 baje ke liye [ALARM:06:00], shaam 5:30 ke liye [ALARM:17:30]).`
+};
+
+function setKey() {
+  const k = prompt("अपनी Groq API Key यहाँ पेस्ट करें:", apiKey);
+  if (k) { apiKey = k.trim(); localStorage.setItem('groq_key', apiKey); alert("Sweety की Key सेव हो गई!"); }
+}
+
+function clearMemory() {
+  localStorage.removeItem('sweety_mem'); chatHistory = [];
+  document.getElementById('subtitle').innerText = "पुरानी बातें साफ़ कर दी हैं। बताओ, कैसे हो?";
+}
+
+document.body.addEventListener('click', (e) => {
+  if (e.target.tagName === 'BUTTON') return;
+  if (!greeted && apiKey) {
+    greeted = true;
+    isCalling = true;
+    document.getElementById('micBtn').innerText = "कॉल काटें";
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('mode') === 'study') {
+      speak("अरे यार, बहुत देर फ़ोन चला लिया! चलो अब थोड़ा पढ़ाई कर लो, मैं यहीं हूँ तुम्हारे साथ।");
+    } else {
+      const greetings = ["येस, कैसा है तू? सब ठीक है ना?", "कैसे हो आप? आज दिन कैसा चल रहा है?"];
+      speak(greetings[Math.floor(Math.random() * greetings.length)]);
+    }
+  }
+});
+
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+const recognition = new SpeechRecognition();
+recognition.lang = 'hi-IN';
+recognition.interimResults = false;
+
+function toggleCall() {
+  if (!apiKey) return setKey();
+  isCalling = !isCalling;
+  greeted = true;
+  document.getElementById('micBtn').innerText = isCalling ? "कॉल काटें" : "बात शुरू करें";
+  if (isCalling) {
+    speak("येस, कैसा है तू? बताओ क्या बात है?");
+  } else {
+    recognition.stop();
+    window.speechSynthesis.cancel();
+    stopLipSync();
+    setStageState('', 'SWEETY STANDBY');
+  }
+}
+
+function startListening() {
+  if (!isCalling) return;
+  setStageState('listening', 'सुन रही हूँ...');
+  try { recognition.start(); } catch(e) {}
+}
+
+recognition.onresult = async (event) => {
+  const userText = event.results[0][0].transcript;
+  document.getElementById('subtitle').innerText = "आप: " + userText;
+  setStageState('', 'सोच रही हूँ...');
+  await askSweety(userText);
+};
+
+recognition.onend = () => {
+  if (isCalling && !window.speechSynthesis.speaking) startListening();
+};
+
+async function askSweety(text) {
+  chatHistory.push({ role: "user", content: text });
+  if (chatHistory.length > 16) chatHistory = chatHistory.slice(-16);
+
+  try {
+    const res = await fetch("https://groq.com", {
+      method: "POST",
+      headers: { "Authorization": "Bearer " + apiKey, "Content-Type": "application/json" },
+      body: JSON.stringify({ model: "llama-3.3-70b-versatile", messages: [systemPrompt, ...chatHistory] })
+    });
+    const data = await res.json();
+    let reply = data.choices[0].message.content;
+
+    const alarmMatch = reply.match(/\[ALARM:(\d{2}):(\d{2})\]/);
+    if (alarmMatch) {
+      const hr = parseInt(alarmMatch[1], 10);
+      const min = parseInt(alarmMatch[2], 10);
+      reply = reply.replace(alarmMatch[0], '').trim();
+      setAndroidAlarm(hr, min);
+    }
+
+    chatHistory.push({ role: "assistant", content: reply });
+    localStorage.setItem('sweety_mem', JSON.stringify(chatHistory));
+    speak(reply);
+  } catch (err) {
+    document.getElementById('subtitle').innerText = "नेटवर्क या API Key चेक करो यार।";
+    isCalling = false;
+    document.getElementById('micBtn').innerText = "बात शुरू करें";
+  }
+}
+
+function setAndroidAlarm(hour, minutes) {
+  const intentUrl = `intent:#Intent;action=android.intent.action.SET_ALARM;i.android.intent.extra.alarm.HOUR=${hour};i.android.intent.extra.alarm.MINUTES=${minutes};S.android.intent.extra.alarm.MESSAGE=Sweety%20Wake%20Up;B.android.intent.extra.alarm.SKIP_UI=true;end`;
+  window.location.href = intentUrl;
+}
+
+function speak(text) {
+  document.getElementById('subtitle').innerText = text;
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = 'hi-IN';
+  utter.pitch = 1.15;
+  utter.rate = 0.94;
+
+  const voices = window.speechSynthesis.getVoices();
